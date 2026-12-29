@@ -1,5 +1,8 @@
 #include <raylib.h>
 
+#include "camera.h"
+#include "sphere.h"
+
 int main()
 {
     constexpr int screenWidth = 800;
@@ -9,12 +12,8 @@ int main()
     InitWindow(screenWidth, screenHeight, "sphere");
     SetTargetFPS(60);
 
-    Camera camera = { 0 };
-    camera.position = (Vector3){ 0.0f, 10.0f, 10.0f };
-    camera.target = (Vector3){ 0.0f, 0.0f, 0.0f };
-    camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
-    camera.fovy = 45.0f;
-    camera.projection = CAMERA_PERSPECTIVE;
+    const Camera3D camera = createCamera({ 0.0f, 10.0f, 10.0f });
+    const Sphere sphere{ { 1.0f, 0.0f, 2.0f }, 2.0f, LIME };
 
     while (!WindowShouldClose())
     {
@@ -22,8 +21,7 @@ int main()
         BeginDrawing();
             ClearBackground(BLACK);
             BeginMode3D(camera);
-                //DrawSphere((Vector3){-1.0f, 0.0f, -2.0f}, 1.0f, GREEN);
-                DrawSphereWires((Vector3){1.0f, 0.0f, 2.0f}, 2.0f, 16, 16, LIME);
+                drawSphereWires(sphere);
             EndMode3D();
             DrawFPS(10, 10);
         EndDrawing();

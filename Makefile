@@ -4,14 +4,13 @@
 TARGET    := sphere
 BUILD     ?= debug
 SRC_DIR   := src
-INC_DIR   := include
 ASSET_DIR := assets
 OUT_DIR   := build/make/$(BUILD)
 OBJ_DIR   := $(OUT_DIR)/obj
 BIN       := $(OUT_DIR)/$(TARGET)
 
 CXX      ?= g++
-CXXFLAGS := -std=c++20 -Wall -Wextra -Wpedantic -I$(INC_DIR) -MMD -MP
+CXXFLAGS := -std=c++20 -Wall -Wextra -Wpedantic -MMD -MP
 CXXFLAGS += $(shell pkg-config --cflags raylib 2>/dev/null)
 LDLIBS   := $(shell pkg-config --libs raylib 2>/dev/null || echo -lraylib)
 LDLIBS   += -lGL -lm -lpthread -ldl -lrt -lX11
@@ -39,8 +38,10 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 assets:
-	@mkdir -p $(OUT_DIR)/$(ASSET_DIR)
-	@cp -r $(ASSET_DIR)/. $(OUT_DIR)/$(ASSET_DIR)/
+	@if [ -d $(ASSET_DIR) ]; then \
+		mkdir -p $(OUT_DIR)/$(ASSET_DIR) && \
+		cp -r $(ASSET_DIR)/. $(OUT_DIR)/$(ASSET_DIR)/; \
+	fi
 
 run: all
 	cd $(OUT_DIR) && ./$(TARGET)

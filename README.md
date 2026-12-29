@@ -9,9 +9,8 @@ sphere/
 ├── CMakeLists.txt
 ├── Makefile
 ├── run.sh      # build/run helper
-├── src/        # .cpp sources
-├── include/    # project headers
-├── assets/     # textures, sounds, shaders (copied next to the binary)
+├── src/        # sources and headers
+├── assets/     # textures, sounds, shaders (optional; copied next to the binary)
 └── build/      # out-of-source build dir (git-ignored)
 ```
 
