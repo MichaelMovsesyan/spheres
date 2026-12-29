@@ -12,8 +12,14 @@ int main()
     InitWindow(screenWidth, screenHeight, "sphere");
     SetTargetFPS(60);
 
-    const Camera3D camera = createCamera({ 0.0f, 10.0f, 10.0f });
-    const Sphere sphere{ { 1.0f, 0.0f, 2.0f }, 2.0f, LIME };
+    SceneCamera camera(
+        { 0.0f, 10.0f, 10.0f },  // position
+        { 0.0f, 0.0f, 0.0f },    // target
+        { 0.0f, 1.0f, 0.0f },    // up
+        45.0f,                   // fovy
+        CAMERA_PERSPECTIVE       // projection
+    );
+    Sphere sphere({ 1.0f, 0.0f, 2.0f }, 2.0f, LIME);
 
     while (!WindowShouldClose())
     {
@@ -21,7 +27,8 @@ int main()
         BeginDrawing();
             ClearBackground(BLACK);
             BeginMode3D(camera);
-                drawSphereWires(sphere);
+                //DrawSphere((Vector3){-1.0f, 0.0f, -2.0f}, 1.0f, GREEN);
+                sphere.drawWires(16, 16);
             EndMode3D();
             DrawFPS(10, 10);
         EndDrawing();
