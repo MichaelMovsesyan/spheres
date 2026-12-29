@@ -10,7 +10,7 @@ sphere/
 ├── Makefile
 ├── run.sh      # build/run helper
 ├── src/        # sources and headers
-├── assets/     # textures, sounds, shaders (optional; copied next to the binary)
+├── assets/     # textures, sounds, shaders (optional, git-ignored; copied next to the binary)
 └── build/      # out-of-source build dir (git-ignored)
 ```
 

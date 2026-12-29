@@ -10,7 +10,7 @@ OBJ_DIR   := $(OUT_DIR)/obj
 BIN       := $(OUT_DIR)/$(TARGET)
 
 CXX      ?= g++
-CXXFLAGS := -std=c++20 -Wall -Wextra -Wpedantic -MMD -MP
+CXXFLAGS := -std=c++23 -Wall -Wextra -Wpedantic -MMD -MP
 CXXFLAGS += $(shell pkg-config --cflags raylib 2>/dev/null)
 LDLIBS   := $(shell pkg-config --libs raylib 2>/dev/null || echo -lraylib)
 LDLIBS   += -lGL -lm -lpthread -ldl -lrt -lX11
