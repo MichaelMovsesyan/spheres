@@ -8,6 +8,7 @@ A C++ project using [raylib](https://www.raylib.com/).
 sphere/
 ├── CMakeLists.txt
 ├── Makefile
+├── run.sh      # build/run helper
 ├── src/        # .cpp sources
 ├── include/    # project headers
 ├── assets/     # textures, sounds, shaders (copied next to the binary)
@@ -15,6 +16,18 @@ sphere/
 ```
 
 ## Build & run
+
+Quickest:
+
+```sh
+./run.sh            # build debug + run
+./run.sh release    # optimized build + run
+./run.sh build      # build only
+./run.sh cmake      # build with CMake + run
+./run.sh clean      # delete build/
+```
+
+Manual CMake:
 
 ```sh
 cmake -S . -B build
