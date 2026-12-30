@@ -18,7 +18,7 @@ int main() {
                      45.0f,                 // fovy
                      CAMERA_PERSPECTIVE     // projection
   );
-  Sphere sphere({1.0f, 0.0f, 2.0f}, 2.0f, LIME);
+  Sphere sphere({1.0f, 5.0f, 2.0f}, 2.0f, LIME);
 
   while (!WindowShouldClose()) {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -29,12 +29,15 @@ int main() {
       }
     }
 
-    camera.Update(GetFrameTime());
+    const float dt = GetFrameTime();
+    camera.Update(dt);
+    sphere.Update(dt);
 
     BeginDrawing();
     ClearBackground(BLACK);
     BeginMode3D(camera);
     // DrawSphere((Vector3){-1.0f, 0.0f, -2.0f}, 1.0f, GREEN);
+    DrawPlane({1.0f, 0.0f, 2.0f}, {10.0f, 10.0f}, DARKGRAY);
     sphere.DrawWires(16, 16);
     EndMode3D();
     DrawFPS(10, 10);
