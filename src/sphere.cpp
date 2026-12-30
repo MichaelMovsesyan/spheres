@@ -1,22 +1,21 @@
 #include "sphere.h"
 
-#include <cmath>
+#include <raymath.h>
 
-Sphere::Sphere(Vector3 center, float radius, Color color)
-    : center_(center),
-      radius_(radius),
-      color_(color),
-      bounce_speed_(std::sqrt(2.0f * -kGravity * (center.y - radius))) {}
+Sphere::Sphere(Vector3 center, float radius, Color color, Vector3 velocity)
+    : center_(center), radius_(radius), color_(color), velocity_(velocity) {}
+
+void Sphere::Gravity(const Sphere& other, float dt) {
+  const Vector3 to_other = Vector3Subtract(other.center_, center_);
+  const float distance = Vector3Length(to_other);
+  const Vector3 direction = Vector3Normalize(to_other);
+
+  const float acceleration = kStrength / (distance * distance);
+  velocity_ = Vector3Add(velocity_, Vector3Scale(direction, acceleration * dt));
+}
 
 void Sphere::Update(float dt) {
-  velocity_ += kGravity * dt;
-  center_.y += velocity_ * dt;
-
-  // The plane is at height 0, so the ball touches it one radius above that.
-  if (center_.y <= radius_) {
-    center_.y = radius_;
-    velocity_ = bounce_speed_;
-  }
+  center_ = Vector3Add(center_, Vector3Scale(velocity_, dt));
 }
 
 void Sphere::Draw() const {
