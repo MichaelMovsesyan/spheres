@@ -19,6 +19,6 @@ void Sphere::Update(float dt) {
   }
 }
 
-void Sphere::DrawWires(int rings, int slices) const {
-  DrawSphereWires(center_, radius_, rings, slices, color_);
+void Sphere::Draw() const {
+  DrawSphere(center_, radius_, color_);
 }

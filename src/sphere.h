@@ -8,7 +8,7 @@ class Sphere {
 
   void Update(float dt);
 
-  void DrawWires(int rings, int slices) const;
+  void Draw() const;
 
  private:
   static constexpr float kGravity = -9.81f;  // units per second, every second
