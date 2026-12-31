@@ -21,8 +21,20 @@ void Sphere::Gravity(const Sphere& other, float dt) {
 
 void Sphere::Update(float dt) {
   center_ = Vector3Add(center_, Vector3Scale(velocity_, dt));
+  trail_.push_back(center_);
+
+  if (trail_.size() > kMaxTrailPoints) {
+    trail_.pop_front();
+  }
 }
 
 void Sphere::Draw() const {
   DrawSphere(center_, radius_, color_);
+
+  // Start at 1, so each line joins a point to the one before it.
+  for (size_t i = 1; i < trail_.size(); ++i) {
+    // Close to 0 at the oldest point, close to 1 next to the ball.
+    const float alpha = static_cast<float>(i) / trail_.size();
+    DrawLine3D(trail_[i - 1], trail_[i], Fade(color_, alpha));
+  }
 }

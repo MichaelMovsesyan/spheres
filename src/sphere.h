@@ -2,6 +2,8 @@
 
 #include <raylib.h>
 
+#include <deque>
+
 class Sphere {
  public:
   Sphere(Vector3 center, float radius, float mass, Color color,
@@ -16,10 +18,12 @@ class Sphere {
 
  private:
   static constexpr float kG = 1.0f;  // gravitational constant, in our own units
+  static constexpr size_t kMaxTrailPoints = 300;  // about 5 seconds at 60 FPS
 
   Vector3 center_;
   float radius_;
   float mass_;
   Color color_;
-  Vector3 velocity_;  // units per second
+  Vector3 velocity_;           // units per second
+  std::deque<Vector3> trail_;  // past positions, oldest first
 };

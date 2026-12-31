@@ -5,6 +5,27 @@
 #include "camera.h"
 #include "sphere.h"
 
+// One heavy ball with two light ones orbiting it.
+std::vector<Sphere> MakeSolarSystem() {
+  // Blue's velocity makes the total mass * velocity zero, so the group doesn't
+  // drift.
+  return {
+      Sphere({1.0f, 0.0f, 2.0f}, 2.0f, 30.0f, BLUE,
+             {0.0f, 0.0f, -0.185f / 30.0f}),
+      Sphere({7.0f, 0.0f, 2.0f}, 0.5f, 0.5f, RED, {0.0f, 0.0f, -2.0f}),
+      Sphere({-11.0f, 0.0f, 2.0f}, 0.75f, 0.75f, GREEN, {0.0f, 0.0f, 1.58f}),
+  };
+}
+
+// Three equal balls chasing each other along one path shaped like an 8.
+std::vector<Sphere> MakeFigureEight() {
+  return {
+      Sphere({5.82f, 0.0f, -1.46f}, 0.75f, 10.0f, BLUE, {0.60f, 0.0f, 0.56f}),
+      Sphere({-5.82f, 0.0f, 1.46f}, 0.75f, 10.0f, RED, {0.60f, 0.0f, 0.56f}),
+      Sphere({0.0f, 0.0f, 0.0f}, 0.75f, 10.0f, GREEN, {-1.20f, 0.0f, -1.12f}),
+  };
+}
+
 int main() {
   constexpr int kScreenWidth = 800;
   constexpr int kScreenHeight = 600;
@@ -21,14 +42,8 @@ int main() {
                      CAMERA_PERSPECTIVE     // projection
   );
 
-  // Blue's velocity makes the total mass * velocity zero, so the group doesn't
-  // drift.
-  std::vector<Sphere> balls = {
-      Sphere({1.0f, 0.0f, 2.0f}, 2.0f, 30.0f, BLUE,
-             {0.0f, 0.0f, -0.185f / 30.0f}),
-      Sphere({7.0f, 0.0f, 2.0f}, 0.5f, 0.5f, RED, {0.0f, 0.0f, -2.0f}),
-      Sphere({-11.0f, 0.0f, 2.0f}, 0.75f, 0.75f, GREEN, {0.0f, 0.0f, 1.58f}),
-  };
+  std::vector<Sphere> balls = MakeSolarSystem();
+  bool is_figure_eight = false;
 
   while (!WindowShouldClose()) {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -37,6 +52,11 @@ int main() {
       } else {
         HideCursor();  // DisableCursor() reports broken mouse movement on WSL
       }
+    }
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+      is_figure_eight = !is_figure_eight;
+      balls = is_figure_eight ? MakeFigureEight() : MakeSolarSystem();
     }
 
     const float dt = GetFrameTime();
