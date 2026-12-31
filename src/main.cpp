@@ -3,7 +3,9 @@
 #include <vector>
 
 #include "camera.h"
+#include "light_source.h"
 #include "sphere.h"
+#include "window.h"
 
 // One heavy ball with two light ones orbiting it.
 std::vector<Sphere> MakeSolarSystem() {
@@ -31,7 +33,7 @@ int main() {
   constexpr int kScreenHeight = 600;
 
   SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
-  InitWindow(kScreenWidth, kScreenHeight, "sphere");
+  const Window window(kScreenWidth, kScreenHeight, "sphere");
   SetTargetFPS(60);
   SetExitKey(KEY_NULL);  // Esc hides or shows the mouse instead of quitting
 
@@ -41,6 +43,9 @@ int main() {
                      45.0f,                 // fovy
                      CAMERA_PERSPECTIVE     // projection
   );
+
+  constexpr Vector3 kFixedLight = {0.0f, 10.0f, 0.0f};
+  LightSource light(kFixedLight);
 
   std::vector<Sphere> balls = MakeSolarSystem();
   bool is_figure_eight = false;
@@ -76,13 +81,29 @@ int main() {
       ball.Update(dt);
     }
 
+    // In the solar system, blue (the first ball) is the sun.
+    const bool blue_is_sun = !is_figure_eight;
+    light.SetPosition(blue_is_sun ? balls[0].Center() : kFixedLight);
+
     BeginDrawing();
     ClearBackground(BLACK);
     BeginMode3D(camera);
     // DrawSphere((Vector3){-1.0f, 0.0f, -2.0f}, 1.0f, GREEN);
 
+    light.Begin();
+    for (size_t i = blue_is_sun ? 1 : 0; i < balls.size(); ++i) {
+      balls[i].Draw();
+    }
+    light.End();
+
+    // The sun makes its own light, so it's drawn at full color.
+    if (blue_is_sun) {
+      balls[0].Draw();
+    }
+
+    // Trails are drawn outside the light, so they keep their full color.
     for (const Sphere& ball : balls) {
-      ball.Draw();
+      ball.DrawTrail();
     }
 
     EndMode3D();
@@ -90,6 +111,5 @@ int main() {
     EndDrawing();
   }
 
-  CloseWindow();
   return 0;
 }

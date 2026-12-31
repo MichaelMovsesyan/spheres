@@ -16,6 +16,10 @@ class Sphere {
 
   void Draw() const;
 
+  void DrawTrail() const;
+
+  Vector3 Center() const;
+
  private:
   static constexpr float kG = 1.0f;  // gravitational constant, in our own units
   static constexpr size_t kMaxTrailPoints = 300;  // about 5 seconds at 60 FPS

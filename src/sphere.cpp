@@ -30,11 +30,17 @@ void Sphere::Update(float dt) {
 
 void Sphere::Draw() const {
   DrawSphere(center_, radius_, color_);
+}
 
+void Sphere::DrawTrail() const {
   // Start at 1, so each line joins a point to the one before it.
   for (size_t i = 1; i < trail_.size(); ++i) {
     // Close to 0 at the oldest point, close to 1 next to the ball.
     const float alpha = static_cast<float>(i) / trail_.size();
     DrawLine3D(trail_[i - 1], trail_[i], Fade(color_, alpha));
   }
+}
+
+Vector3 Sphere::Center() const {
+  return center_;
 }
