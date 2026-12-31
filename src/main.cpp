@@ -1,5 +1,7 @@
 #include <raylib.h>
 
+#include <vector>
+
 #include "camera.h"
 #include "sphere.h"
 
@@ -18,8 +20,15 @@ int main() {
                      45.0f,                 // fovy
                      CAMERA_PERSPECTIVE     // projection
   );
-  Sphere main_ball({1.0f, 0.0f, 2.0f}, 2.0f, BLUE);
-  Sphere small_ball({7.0f, 0.0f, 2.0f}, 0.5f, RED, {0.0f, 0.0f, -2.0f});
+
+  // Blue's velocity makes the total mass * velocity zero, so the group doesn't
+  // drift.
+  std::vector<Sphere> balls = {
+      Sphere({1.0f, 0.0f, 2.0f}, 2.0f, 30.0f, BLUE,
+             {0.0f, 0.0f, -0.185f / 30.0f}),
+      Sphere({7.0f, 0.0f, 2.0f}, 0.5f, 0.5f, RED, {0.0f, 0.0f, -2.0f}),
+      Sphere({-11.0f, 0.0f, 2.0f}, 0.75f, 0.75f, GREEN, {0.0f, 0.0f, 1.58f}),
+  };
 
   while (!WindowShouldClose()) {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -32,16 +41,30 @@ int main() {
 
     const float dt = GetFrameTime();
     camera.Update(dt);
-    small_ball.Gravity(main_ball, dt);
-    main_ball.Update(dt);
-    small_ball.Update(dt);
+
+    // Finish every pull before moving anything, so all pulls use the same
+    // positions.
+    for (size_t i = 0; i < balls.size(); ++i) {
+      for (size_t j = 0; j < balls.size(); ++j) {
+        if (i != j) {
+          balls[i].Gravity(balls[j], dt);
+        }
+      }
+    }
+
+    for (Sphere& ball : balls) {
+      ball.Update(dt);
+    }
 
     BeginDrawing();
     ClearBackground(BLACK);
     BeginMode3D(camera);
     // DrawSphere((Vector3){-1.0f, 0.0f, -2.0f}, 1.0f, GREEN);
-    main_ball.Draw();
-    small_ball.Draw();
+
+    for (const Sphere& ball : balls) {
+      ball.Draw();
+    }
+
     EndMode3D();
     DrawFPS(10, 10);
     EndDrawing();
