@@ -4,6 +4,7 @@
 
 #include "camera.h"
 #include "light_source.h"
+#include "slider.h"
 #include "sphere.h"
 #include "window.h"
 
@@ -50,6 +51,9 @@ int main() {
   std::vector<Sphere> balls = MakeSolarSystem();
   bool is_figure_eight = false;
 
+  // 2 means twice as fast, 0 means paused.
+  Slider speed_slider({20.0f, 50.0f, 200.0f, 6.0f}, 10.0f, 1.0f);
+
   while (!WindowShouldClose()) {
     if (IsKeyPressed(KEY_ESCAPE)) {
       if (IsCursorHidden()) {
@@ -59,12 +63,17 @@ int main() {
       }
     }
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    speed_slider.Update();
+
+    // A click anywhere except on the slider switches setups.
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !speed_slider.IsDragging()) {
       is_figure_eight = !is_figure_eight;
       balls = is_figure_eight ? MakeFigureEight() : MakeSolarSystem();
     }
 
     const float dt = GetFrameTime();
+    const float simulation_dt =
+        dt * speed_slider.Value();  // only the balls speed up
     camera.Update(dt);
 
     // Finish every pull before moving anything, so all pulls use the same
@@ -72,13 +81,13 @@ int main() {
     for (size_t i = 0; i < balls.size(); ++i) {
       for (size_t j = 0; j < balls.size(); ++j) {
         if (i != j) {
-          balls[i].Gravity(balls[j], dt);
+          balls[i].Gravity(balls[j], simulation_dt);
         }
       }
     }
 
     for (Sphere& ball : balls) {
-      ball.Update(dt);
+      ball.Update(simulation_dt);
     }
 
     // In the solar system, blue (the first ball) is the sun.
@@ -108,6 +117,7 @@ int main() {
 
     EndMode3D();
     DrawFPS(10, 10);
+    speed_slider.Draw();
     EndDrawing();
   }
 
