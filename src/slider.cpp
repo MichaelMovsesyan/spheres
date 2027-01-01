@@ -30,11 +30,13 @@ void Slider::Update() {
 
 void Slider::Draw() const {
   const float fraction = value_ / max_value_;  // 0 is the left end, 1 the right
-  const float handle_x = bar_.x + bar_.width * fraction;
-  const float handle_y = bar_.y + bar_.height / 2.0f;
+  const Vector2 handle = {bar_.x + bar_.width * fraction,
+                          bar_.y + bar_.height / 2.0f};
+  const bool is_hovered =
+      CheckCollisionPointCircle(GetMousePosition(), handle, kHandleRadius);
 
   DrawRectangleRec(bar_, GRAY);
-  DrawCircleV({handle_x, handle_y}, kHandleRadius, WHITE);
+  DrawCircleV(handle, kHandleRadius, is_hovered ? LIGHTGRAY : WHITE);
 }
 
 float Slider::Value() const {
