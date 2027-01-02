@@ -54,6 +54,9 @@ int main() {
   // 2 means twice as fast, 0 means paused.
   Slider speed_slider({20.0f, 50.0f, 200.0f, 6.0f}, 10.0f, 1.0f);
 
+  constexpr float kTimeStep = 1.0f / 60.0f;  // seconds
+  float unsimulated_time = 0.0f;
+
   while (!WindowShouldClose()) {
     if (IsKeyPressed(KEY_ESCAPE)) {
       if (IsCursorHidden()) {
@@ -72,22 +75,38 @@ int main() {
     }
 
     const float dt = GetFrameTime();
-    const float simulation_dt =
-        dt * speed_slider.Value();  // only the balls speed up
     camera.Update(dt);
 
-    // Finish every pull before moving anything, so all pulls use the same
-    // positions.
-    for (size_t i = 0; i < balls.size(); ++i) {
-      for (size_t j = 0; j < balls.size(); ++j) {
-        if (i != j) {
-          balls[i].Gravity(balls[j], simulation_dt);
+    // Move the balls in steps of exactly the same size, because uneven steps
+    // slowly push them off their paths. Leftover time waits for the next frame.
+    unsimulated_time += dt * speed_slider.Value();
+    while (unsimulated_time >= kTimeStep) {
+      // Finish every pull before moving anything, so all pulls use the same
+      // positions.
+      for (size_t i = 0; i < balls.size(); ++i) {
+        for (size_t j = 0; j < balls.size(); ++j) {
+          if (i != j) {
+            balls[i].Gravity(balls[j], kTimeStep);
+          }
         }
       }
+
+      for (Sphere& ball : balls) {
+        ball.Update(kTimeStep);
+      }
+
+      // Starting j after i visits each pair once.
+      for (size_t i = 0; i < balls.size(); ++i) {
+        for (size_t j = i + 1; j < balls.size(); ++j) {
+          balls[i].Bounce(balls[j]);
+        }
+      }
+
+      unsimulated_time -= kTimeStep;
     }
 
     for (Sphere& ball : balls) {
-      ball.Update(simulation_dt);
+      ball.UpdateTrail();
     }
 
     // In the solar system, blue (the first ball) is the sun.

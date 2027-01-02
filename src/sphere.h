@@ -14,6 +14,12 @@ class Sphere {
 
   void Update(float dt);
 
+  // Bounces both spheres off each other if they touch. Call once per pair.
+  void Bounce(Sphere& other);
+
+  // Adds the current position to the trail. Call once per frame.
+  void UpdateTrail();
+
   void Draw() const;
 
   void DrawTrail() const;

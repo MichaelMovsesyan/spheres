@@ -21,6 +21,44 @@ void Sphere::Gravity(const Sphere& other, float dt) {
 
 void Sphere::Update(float dt) {
   center_ = Vector3Add(center_, Vector3Scale(velocity_, dt));
+}
+
+void Sphere::Bounce(Sphere& other) {
+  const Vector3 to_other = Vector3Subtract(other.center_, center_);
+  const float distance = Vector3Length(to_other);
+
+  if (distance > radius_ + other.radius_) {
+    return;  // not touching
+  }
+
+  const Vector3 direction = Vector3Normalize(to_other);
+  const float total_mass = mass_ + other.mass_;
+
+  // Move them apart until they only just touch. The heavier ball moves less.
+  const float overlap = radius_ + other.radius_ - distance;
+  center_ = Vector3Subtract(
+      center_, Vector3Scale(direction, overlap * other.mass_ / total_mass));
+  other.center_ = Vector3Add(
+      other.center_, Vector3Scale(direction, overlap * mass_ / total_mass));
+
+  // How fast the gap between the two is closing.
+  const float approach =
+      Vector3DotProduct(Vector3Subtract(velocity_, other.velocity_), direction);
+
+  if (approach <= 0.0f) {
+    return;  // already moving apart
+  }
+
+  // The heavier ball changes less.
+  const float change = approach * 2.0f * other.mass_ / total_mass;
+  const float other_change = approach * 2.0f * mass_ / total_mass;
+
+  velocity_ = Vector3Subtract(velocity_, Vector3Scale(direction, change));
+  other.velocity_ =
+      Vector3Add(other.velocity_, Vector3Scale(direction, other_change));
+}
+
+void Sphere::UpdateTrail() {
   trail_.push_back(center_);
 
   if (trail_.size() > kMaxTrailPoints) {
